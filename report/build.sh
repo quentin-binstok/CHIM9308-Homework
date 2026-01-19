@@ -1,5 +1,5 @@
 #!/bin/sh
 
-name="report/summary.pdf"
+name="report/report.pdf"
 
 typst compile report/main.typ $name

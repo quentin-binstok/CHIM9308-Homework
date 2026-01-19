@@ -1,5 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
+from scipy.optimize import curve_fit
 
 # ===============
 # Data
@@ -45,8 +46,10 @@ Na = 6.0221 * 10 ** (23)
 
 
 def k_translation(T: np.array) -> np.array:
-    return (Na * h**2 * T_state["m"] ** (3 / 2)) / (
-        (kb * T) ** (1 / 2) * (2 * np.pi * S["m"] * O2["m"]) ** (3 / 2)
+    return (
+        (Na * h**2 * T_state["m"] ** (3 / 2))
+        / ((kb * T) ** (1 / 2) * (2 * np.pi * S["m"] * O2["m"]) ** (3 / 2))
+        * Na
     )
 
 
@@ -60,7 +63,7 @@ def k_rotation(T: np.array) -> np.array:
         + m_O * (T_state["ROO"] - x_cm) ** 2
     )
 
-    denominator = m_O * O2["R"]
+    denominator = m_O * O2["R"] ** 2
 
     return (numerator / denominator) * np.ones_like(T)
 
@@ -94,3 +97,55 @@ def rate_constant(T: np.array) -> np.array:
         * k_electronic(T)
         * np.exp(-Delta_U / (Na * kb * T))
     )
+
+
+# =============
+# Output
+# =============
+
+
+def graph():
+    T = np.linspace(450, 1550, 1000)
+    k = rate_constant(T)
+
+    def arrhenius(x, A, Ea):
+        return A * np.exp(-Ea / (Na * kb * x))
+
+    popt, pcov = curve_fit(
+        arrhenius,
+        T,
+        k,
+        p0=[np.max(k), 1],
+    )
+
+    fig, ax = plt.subplots(figsize=(10, 7))
+    ax.plot(T, k, label="Rate constant from TST")
+    ax.plot(T, arrhenius(T, *popt), "--", label="Arrhenius fitting")
+    # ax.set_yscale("log")
+    ax.set_xlim(450, 1550)
+    ax.set_xticks(np.linspace(500, 1500, 11))
+    ax.grid()
+    ax.legend(fontsize=16)
+    ax.set_xlabel(r"Temperature $[\rm K]$", fontsize=16)
+    ax.set_ylabel(r"Rate constant $[\rm{m}^3 \rm{mol}^{-1} \rm{s}^{-1}]$", fontsize=16)
+    ax.tick_params(axis="both", which="major", labelsize=12)
+    ax.tick_params(axis="both", which="minor", labelsize=12)
+    plt.savefig("TST_Arrhenius.svg")
+
+
+def table():
+    T = np.linspace(450, 1550, 10000)
+    k = rate_constant(T)
+
+    T_values = np.linspace(500, 1500, 6)
+    # Closest indices. They are around 0.05 K off.
+    indices = [np.argmin(np.abs(T - v)) for v in T_values]
+
+    print("Temperature, rate constant")
+    for i in indices:
+        print("[${}$], [${:.3e}$]".format(np.round(T[i]), k[i]))
+
+
+if __name__ == "__main__":
+    graph()
+    table()
