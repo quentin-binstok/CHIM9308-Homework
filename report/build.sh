@@ -1,5 +1,5 @@
 #!/bin/sh
 
-name="report/report.pdf"
+name="Quentin Binstok - Report.pdf"
 
-typst compile report/main.typ $name
+typst compile report/main.typ "$name"

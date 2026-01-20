@@ -118,9 +118,15 @@ def graph():
         p0=[np.max(k), 1],
     )
 
+    print("Arrhenius: A = {:3e}, Ea = {:3e}".format(popt[0], popt[1]))
+
+    # A_exp = 1.511522 * 10**7
+    # Ea_exp = 1.53 * 10**4
+
     fig, ax = plt.subplots(figsize=(10, 7))
     ax.plot(T, k, label="Rate constant from TST")
     ax.plot(T, arrhenius(T, *popt), "--", label="Arrhenius fitting")
+    # ax.plot(T, arrhenius(T, A_exp, Ea_exp), "--", label="Experimental data")
     # ax.set_yscale("log")
     ax.set_xlim(450, 1550)
     ax.set_xticks(np.linspace(500, 1500, 11))
@@ -134,16 +140,12 @@ def graph():
 
 
 def table():
-    T = np.linspace(450, 1550, 10000)
-    k = rate_constant(T)
-
     T_values = np.linspace(500, 1500, 6)
-    # Closest indices. They are around 0.05 K off.
-    indices = [np.argmin(np.abs(T - v)) for v in T_values]
+    k_values = rate_constant(T_values)
 
     print("Temperature, rate constant")
-    for i in indices:
-        print("[${}$], [${:.3e}$]".format(np.round(T[i]), k[i]))
+    for i in range(len(T_values)):
+        print("[${}$], [${:.3e}$]".format(T_values[i], k_values[i]))
 
 
 if __name__ == "__main__":

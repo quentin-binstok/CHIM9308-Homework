@@ -4,7 +4,7 @@
 // 3. Do the same with the TAs, and the students
 
 
-#let Class = [Physical chemistry]
+#let Class = [CHIM9308 - Physical chemistry]
 #let Semester = [Fall 2025]
 #let Prof_name = [Leyh]
 #let Prof_surname = [Bernard]
@@ -31,17 +31,17 @@
 #v(0.5cm)
 
 // Course heading
-// #text(size: 14pt, smallcaps[#Class])
-// #v(0.5cm)
+#text(size: 14pt, smallcaps[#Class])
+#v(0.5cm)
 
 // Horizontal rule
 #line(length: 100%, stroke: 0.5mm + black)
 #v(0.2cm)
 
 // Main title
-#text(size: 20pt, weight: "bold")[#Class]
-#v(0.1cm)
-#text(size: 18pt, weight: "bold")[Homework]
+#text(size: 20pt, weight: "bold")[Homework]
+// #v(0.05cm)
+// #text(size: 18pt, weight: "bold")[Question 5]
 #v(0.2cm)
 
 // Horizontal rule
