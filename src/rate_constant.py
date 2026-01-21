@@ -6,22 +6,29 @@ from scipy.optimize import curve_fit
 # Data
 # ===============
 
+e = 1.6022 * 10 ** (-19)  # elementary charge
+h = 6.6261 * 10 ** (-34)
+hbar = h / (2 * np.pi)
+kb = 1.3807 * 10 ** (-23)
+Na = 6.0221 * 10 ** (23)
+c = 2.9979 * 10**8
+
 S = {
-    "m": 32.07 / 1000,  # kg/mol
+    "m": 32.07 / 1000 / Na,  # kg
     "g1e": 5,  # -
     "g2e": 3,  # -
     "g3e": 1,  # -
-    "eps_el_2": 0.0491 * 10 ** (-19),  # J
-    "eps_el_3": 0.0711 * 10 ** (-19),  # J
+    "eps_el_2": 0.0491 * e,  # J
+    "eps_el_3": 0.0711 * e,  # J
 }
 
 O2 = {
-    "m": 32 / 1000,  # kg/mol
+    "m": 32 / 1000 / Na,  # kg
     "R": 0.120752 * 10 ** (-9),  # m
     "nu": 1580.2 * 100,  # m-1
     "g1e": 3,  # -
     "g2e": 2,  # -
-    "eps_el_2": 0.982 * 10 ** (-19),  # J
+    "eps_el_2": 0.982 * e,  # J
 }
 
 T_state = {
@@ -34,31 +41,23 @@ T_state = {
 
 Delta_U = 23.4 * 1000  # J / mol
 
-h = 1.0546 * 10 ** (-34)
-hbar = h / (2 * np.pi)
-kb = 1.3807 * 10 ** (-23)
-Na = 6.0221 * 10 ** (23)
-
-
 # ===============
 # Rate constant
 # ===============
 
 
 def k_translation(T: np.array) -> np.array:
-    return (
-        (Na * h**2 * T_state["m"] ** (3 / 2))
-        / ((kb * T) ** (1 / 2) * (2 * np.pi * S["m"] * O2["m"]) ** (3 / 2))
-        * Na
+    return (Na * h**2 * T_state["m"] ** (3 / 2)) / (
+        (kb * T) ** (1 / 2) * (2 * np.pi * S["m"] * O2["m"]) ** (3 / 2)
     )
 
 
 def k_rotation(T: np.array) -> np.array:
     m_O = O2["m"] / 2
-    x_cm = m_O * T_state["ROO"] - S["m"] * T_state["RSO"] / (S["m"] + 2 * m_O)
+    x_cm = (m_O * T_state["ROO"] - S["m"] * T_state["RSO"]) / (S["m"] + 2 * m_O)
 
     numerator = 4 * (
-        S["m"] * (x_cm - T_state["RSO"]) ** 2
+        S["m"] * (x_cm + T_state["RSO"]) ** 2
         + m_O * x_cm**2
         + m_O * (T_state["ROO"] - x_cm) ** 2
     )
@@ -69,11 +68,11 @@ def k_rotation(T: np.array) -> np.array:
 
 
 def k_vibration(T: np.array) -> np.array:
-    numerator = 1 - np.exp(-h * O2["nu"] / (kb * T))
+    numerator = 1 - np.exp(-h * c * O2["nu"] / (kb * T))
 
     denominator = np.ones_like(T)
     for nu in T_state["nu"]:
-        denominator *= 1 - np.exp(-h * nu / (kb * T))
+        denominator *= 1 - np.exp(-h * c * nu / (kb * T))
 
     return numerator / denominator
 
@@ -145,7 +144,7 @@ def table():
 
     print("Temperature, rate constant")
     for i in range(len(T_values)):
-        print("[${}$], [${:.3e}$]".format(T_values[i], k_values[i]))
+        print("[${}$], [${:.3e}$],".format(T_values[i], k_values[i]))
 
 
 if __name__ == "__main__":

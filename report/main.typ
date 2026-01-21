@@ -20,7 +20,7 @@ Transition state theory (TST) allows to determine the rate constant of reactions
 $
   "S"_((g)) + "O"_(2(g)) -> "SO"_((g)) + "O"_((g))
 $
-in order to obtain its rate constant from $500 "[K]"$ to $1500 "[K]"$.
+#p[in order to obtain its rate constant from $500 "[K]"$ to $1500 "[K]"$.]
 
 = Analytical computation of the rate constant
 
@@ -80,12 +80,12 @@ $
 
 The moment of inertia of the transition state is then
 $
-  I_dd = m_S (x_(c m) - R("S - O"))^2 + m_O x_(c m)^2 + m_O (R("O - O") - x_(c m))^2.
+  I_dd = m_S (x_(c m) + R("S - O"))^2 + m_O x_(c m)^2 + m_O (R("O - O") - x_(c m))^2.
 $
 
 Finally, the rotational contribution to the rate constant is 
 $
-  k_("rot") = 4 frac(m_S (x_(c m) - R("S - O"))^2 + m_O x_(c m)^2 + m_O (R("O - O") - x_(c m))^2, m_O (R_(O_2)("O - O"))^2)
+  k_("rot") = 4 frac(m_S (x_(c m) + R("S - O"))^2 + m_O x_(c m)^2 + m_O (R("O - O") - x_(c m))^2, m_O (R_(O_2)("O - O"))^2)
 $
 
 == Vibrational contribution
@@ -121,6 +121,10 @@ $
   k_("el") = frac(g_(dd, 1 e), (g_(S, 1 e) + g_(S, 2 e) exp(- epsilon_(S, 2 e)/ (k_B T)) + g_(S, 3 e) exp(- epsilon_(S, 3 e) / (k_B T))) (g_(O_2, 1 e) + g_(O_2, 2 e) exp(- epsilon_(O_2, 2 e)/ (k_B T))) )
 $
 
+== Nuclear contribution
+
+The energy needed to excite the nucleus of the atoms is extremely large compared to the energy at play here. The energy levels of the nucleus then do not play any role here.
+
 == Complete rate constant
 
 The rate constant of the reaction can then be written as
@@ -133,23 +137,23 @@ $
 
 Using the expression of the rate constant of the reaction derived previously, it is possible to obtain numerical values of $k(T)$. This was realized using Python. Moreover, Arrhenius' law was fitted on the obtained data, and the resulting values of the parameters were compared with experimental data.
 
-Selected values of the rate constant are shown in @tab, and @fig displays its values for the entire interval $500$ [K] - $1500$ [K]. The obtained values for the parameters in Arrhenius' law are $A = 6.253602 dot 10^(10) quad ["m"^3 "mol"^(-1) "s"^(-1)]$ and $E_a = 3.745420 dot 10^4 quad ["J" "mol"^(-1)]$, with Arrhenius' law being
+Selected values of the rate constant are shown in @tab, and @fig displays its values for the entire interval $500$ [K] - $1500$ [K]. The obtained values for the parameters in Arrhenius' law are $A =  7.390892 times 10^4 quad ["m"^3 "mol"^(-1) "s"^(-1)]$ and $E_a = 3.303252 times 10^4 quad ["J" "mol"^(-1)]$, with Arrhenius' law being
 $
   k(T) = A exp( - E_a / (R T)).
 $
 
-Experimental values from Miyoshi et al. are $A = 1.511522 times 10^7 quad ["m"^3 "mol"^(-1) "s"^(-1)]$ and $E_a = 1.53 times 10^4 quad ["J" "mol"^(-1)]$ @miyoshia.KineticsMechanismReaction1996. While the activation energy obtained with TST is of the same order as the measured one, the prefactor is not. This reflects the approximations inherent to transition state theory, and the simplified description of the transition state, which overestimate the speed of the reaction.
+Experimental values from Miyoshi et al. are $A = 1.511522 times 10^7 quad ["m"^3 "mol"^(-1) "s"^(-1)]$ and $E_a = 1.53 times 10^4 quad ["J" "mol"^(-1)]$ @miyoshia.KineticsMechanismReaction1996. While the activation energy obtained with TST is of the same order as the measured one, the prefactor is not. This reflects the approximations inherent to the simplified description of the transition state, which underestimate the speed of the reaction.
 
 #figure(
 table(columns: 2,
 table.header([Temperature $"[K]"$], [Rate constant $["m"^3 "mol"^(-1) "s"^(-1)]$]), 
 align: center,
-[$500$], [$1.682 times 10^7$],
-[$700$], [$1.304 times 10^8$],
-[$900$], [$4.461 times 10^8$],
-[$1100$], [$1.035 times 10^9$],
-[$1300$], [$1.928 times 10^9$],
-[$1500$], [$3.132 times 10^9$]
+[$500.0$], [$5.663 times 10^1$],
+[$700.0$], [$3.254 times 10^2$],
+[$900.0$], [$9.419 times 10^2$],
+[$1100.0$], [$1.969 times 10^3$],
+[$1300.0$], [$3.422 times 10^3$],
+[$1500.0$], [$5.294 times 10^3$],
 ),
 caption: "Selected values of the rate constant."
 )<tab>
