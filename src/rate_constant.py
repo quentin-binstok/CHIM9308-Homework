@@ -7,39 +7,40 @@ from scipy.optimize import curve_fit
 # ===============
 
 e = 1.6022 * 10 ** (-19)  # elementary charge
-h = 6.6261 * 10 ** (-34)
-hbar = h / (2 * np.pi)
-kb = 1.3807 * 10 ** (-23)
-Na = 6.0221 * 10 ** (23)
-c = 2.9979 * 10**8
+h = 6.6261 * 10 ** (-34)  # Planck
+hbar = h / (2 * np.pi)  # Reduced Planck
+kb = 1.3807 * 10 ** (-23)  # Boltzmann
+Na = 6.0221 * 10 ** (23)  # Avogadro
+c = 2.9979 * 10**8  # Speed of light
 
 S = {
-    "m": 32.07 / 1000 / Na,  # kg
-    "g1e": 5,  # -
-    "g2e": 3,  # -
-    "g3e": 1,  # -
-    "eps_el_2": 0.0491 * e,  # J
-    "eps_el_3": 0.0711 * e,  # J
+    "m": 32.07 / 1000 / Na,  # kg, mass
+    "g1e": 5,  # -, degeneracy of first electronic state (ground)
+    "g2e": 3,  # -, degeneracy of second electronic state
+    "g3e": 1,  # -, degeneracy of third electronic state
+    "eps_el_2": 0.0491 * e,  # J, energy of second electronic state
+    "eps_el_3": 0.0711 * e,  # J, energy of third electronic state
 }
 
 O2 = {
-    "m": 32 / 1000 / Na,  # kg
-    "R": 0.120752 * 10 ** (-9),  # m
-    "nu": 1580.2 * 100,  # m-1
-    "g1e": 3,  # -
-    "g2e": 2,  # -
-    "eps_el_2": 0.982 * e,  # J
+    "m": 32 / 1000 / Na,  # kg, mass
+    "R": 0.120752 * 10 ** (-9),  # m, distance between atoms
+    "nu": 1580.2 * 100,  # m-1, wavenumber of vibrational mode
+    "g1e": 3,  # -, degeneracy of ground state
+    "g2e": 2,  # -, degeneracy of second state
+    "eps_el_2": 0.982 * e,  # J, energy of second state
 }
 
 T_state = {
-    "m": S["m"] + O2["m"],
-    "RSO": -0.135 * 10 ** (-9),  # m, x = 0 taken at the center oxygen
-    "ROO": 0.125 * 10 ** (-9),  # m
-    "nu": np.array([1000, 520, 520]) * 100,  # m-1
-    "g1e": 1,  # -
+    "m": S["m"] + O2["m"],  # mass
+    "RSO": -0.135
+    * 10 ** (-9),  # m, distance between O and S, x = 0 taken at the center oxygen
+    "ROO": 0.125 * 10 ** (-9),  # m, distance between O and O
+    "nu": np.array([1000, 520, 520]) * 100,  # m-1, wavenumbers of vibrational modes
+    "g1e": 1,  # -, degeneracy of ground state
 }
 
-Delta_U = 23.4 * 1000  # J / mol
+Delta_U = 23.4 * 1000  # J / mol, activation energy
 
 # ===============
 # Rate constant
@@ -47,14 +48,22 @@ Delta_U = 23.4 * 1000  # J / mol
 
 
 def k_translation(T: np.array) -> np.array:
+    """
+    Computation of the translational part of the rate constant.
+    """
     return (Na * h**2 * T_state["m"] ** (3 / 2)) / (
         (kb * T) ** (1 / 2) * (2 * np.pi * S["m"] * O2["m"]) ** (3 / 2)
     )
 
 
 def k_rotation(T: np.array) -> np.array:
-    m_O = O2["m"] / 2
-    x_cm = (m_O * T_state["ROO"] - S["m"] * T_state["RSO"]) / (S["m"] + 2 * m_O)
+    """
+    Computation of the rotational part of the rate constant.
+    """
+    m_O = O2["m"] / 2  # mass of one oxygen atom
+    x_cm = (m_O * T_state["ROO"] - S["m"] * T_state["RSO"]) / (
+        S["m"] + 2 * m_O
+    )  # center of mass of the transition state
 
     numerator = 4 * (
         S["m"] * (x_cm + T_state["RSO"]) ** 2
@@ -68,6 +77,9 @@ def k_rotation(T: np.array) -> np.array:
 
 
 def k_vibration(T: np.array) -> np.array:
+    """
+    Computation of the vibrational part of the rate constant.
+    """
     numerator = 1 - np.exp(-h * c * O2["nu"] / (kb * T))
 
     denominator = np.ones_like(T)
@@ -78,6 +90,9 @@ def k_vibration(T: np.array) -> np.array:
 
 
 def k_electronic(T: np.array) -> np.array:
+    """
+    Computation of the electronic part of the rate constant.
+    """
     return 1 / (
         (
             S["g1e"] * np.ones_like(T)
@@ -89,6 +104,9 @@ def k_electronic(T: np.array) -> np.array:
 
 
 def rate_constant(T: np.array) -> np.array:
+    """
+    Total rate constant.
+    """
     return (
         k_translation(T)
         * k_rotation(T)
@@ -104,6 +122,9 @@ def rate_constant(T: np.array) -> np.array:
 
 
 def graph():
+    """
+    Graph making.
+    """
     T = np.linspace(450, 1550, 1000)
     k = rate_constant(T)
 
@@ -119,13 +140,9 @@ def graph():
 
     print("Arrhenius: A = {:3e}, Ea = {:3e}".format(popt[0], popt[1]))
 
-    # A_exp = 1.511522 * 10**7
-    # Ea_exp = 1.53 * 10**4
-
     fig, ax = plt.subplots(figsize=(10, 7))
     ax.plot(T, k, label="Rate constant from TST")
     ax.plot(T, arrhenius(T, *popt), "--", label="Arrhenius fitting")
-    # ax.plot(T, arrhenius(T, A_exp, Ea_exp), "--", label="Experimental data")
     # ax.set_yscale("log")
     ax.set_xlim(450, 1550)
     ax.set_xticks(np.linspace(500, 1500, 11))
@@ -139,6 +156,9 @@ def graph():
 
 
 def table():
+    """
+    Prints the table such that it can be copy-pasted in the report.
+    """
     T_values = np.linspace(500, 1500, 6)
     k_values = rate_constant(T_values)
 
